@@ -14,6 +14,7 @@ import android.widget.Toast
 import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
 import androidx.annotation.RequiresApi
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.camera.core.ImageProxy
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
@@ -124,6 +125,18 @@ fun getArchString(): String {
         }
     }
     return arch
+}
+
+// Applies the "appTheme" preference ("system"/"light"/"dark") as the process-wide
+// AppCompat night mode. Call as early as possible (Application.onCreate()) and again
+// whenever the preference changes.
+fun applyAppTheme(theme: String?) {
+    val mode = when (theme) {
+        "light" -> AppCompatDelegate.MODE_NIGHT_NO
+        "dark" -> AppCompatDelegate.MODE_NIGHT_YES
+        else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+    }
+    AppCompatDelegate.setDefaultNightMode(mode)
 }
 
 val Context.ipAddress: String

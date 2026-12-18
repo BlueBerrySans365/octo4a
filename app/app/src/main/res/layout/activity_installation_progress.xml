@@ -60,7 +60,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-light"
                 android:text="Installation in progress"
-                android:textColor="@android:color/black"
+                android:textColor="@color/primaryTextColor"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -71,7 +71,7 @@
                 android:layout_marginBottom="16dp"
                 android:fontFamily="sans-serif-light"
                 android:text="This might take a while depending on your network connection (Up to 10 minutes)"
-                android:textColor="@android:color/black"
+                android:textColor="@color/primaryTextColor"
                 android:textSize="16sp" />
 
             <com.octo4a.ui.views.InstallationProgressItem
@@ -151,7 +151,7 @@
                 android:id="@+id/clearDataAndRestart"
                 android:layout_width="match_parent"
                 android:background="@android:color/transparent"
-                android:textColor="#000"
+                android:textColor="@color/primaryTextColor"
                 android:layout_height="match_parent"
                 android:layout_marginTop="8dp"
                 android:text="@string/clear_data_and_restart"

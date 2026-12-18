@@ -17,4 +17,7 @@
     <color name="terminalBackground">#1D1F21</color>
     <color name="terminalText">#C5C8C6</color>
 
+    <color name="toolbarBackground">#ffffff</color>
+    <color name="bottomSheetBackground">#ffffff</color>
+
 </resources>

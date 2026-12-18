@@ -2,6 +2,7 @@ package com.octo4a
 
 import androidx.multidex.MultiDexApplication
 import com.octo4a.utils.TLSSocketFactory
+import com.octo4a.utils.applyAppTheme
 import com.octo4a.utils.preferences.MainPreferences
 import org.koin.android.ext.koin.androidLogger
 import org.koin.android.ext.koin.androidContext
@@ -13,6 +14,7 @@ class Octo4aApplication : MultiDexApplication() {
 
     override fun onCreate() {
         super.onCreate()
+        applyAppTheme(preferences.appTheme)
         initializeSSLContext()
 
         // Start Koin

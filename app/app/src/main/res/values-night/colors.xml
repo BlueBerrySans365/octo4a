@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Overrides for dark mode -- same color names as values/colors.xml so every layout
+         that references these keeps working unchanged; only the resolved value flips. -->
+    <color name="primaryTextColor">#FFFFFF</color>
+    <color name="toolbarBackground">#1E1E1E</color>
+    <color name="bottomSheetBackground">#1E1E1E</color>
+</resources>
