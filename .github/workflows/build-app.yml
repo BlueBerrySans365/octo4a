@@ -6,6 +6,11 @@ jobs:
     steps:
       - name: Checkout the code
         uses: actions/checkout@v4
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: '11'
+          distribution: 'temurin'
       - name: Setup ndk
         uses: nttld/setup-ndk@v1
         with:
