@@ -318,9 +318,10 @@ class OctoPrintHandlerRepositoryImpl(
     // IP camera takes priority if somehow both ended up set (shouldn't happen; the UI
     // enforces exclusivity when either is toggled on).
     private fun resolveWebcamSource(): WebcamSource {
+        val ipCameraStreamUrl = preferences.ipCameraStreamUrl ?: ""
         return when {
-            preferences.useIpCamera && preferences.ipCameraStreamUrl.isNotBlank() ->
-                WebcamSource(true, preferences.ipCameraStreamUrl, preferences.ipCameraSnapshotUrl)
+            preferences.useIpCamera && ipCameraStreamUrl.isNotBlank() ->
+                WebcamSource(true, ipCameraStreamUrl, preferences.ipCameraSnapshotUrl ?: "")
             preferences.enableCameraServer ->
                 WebcamSource(true, "http://${context.ipAddress}:5001/mjpeg", "http://localhost:5001/snapshot")
             else -> WebcamSource(false, "", "")
