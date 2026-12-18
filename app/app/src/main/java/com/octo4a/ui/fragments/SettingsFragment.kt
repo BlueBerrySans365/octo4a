@@ -20,6 +20,7 @@ import com.octo4a.repository.ExtrasStatus
 import com.octo4a.repository.LoggerRepository
 import com.octo4a.utils.applyAppTheme
 import com.octo4a.utils.isServiceRunning
+import com.octo4a.utils.openMiuiAutostartSettings
 import com.octo4a.utils.preferences.MainPreferences
 import kotlinx.coroutines.flow.observeOn
 import org.koin.android.ext.android.inject
@@ -48,6 +49,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private val fpsLimit by lazy { findPreference<ListPreference>("fpsLimit") }
     private val flashWhenObserved by lazy { findPreference<SwitchPreferenceCompat>("flashWhenObserved") }
     private val installPluginExtras by lazy { findPreference<Preference>("installPluginExtras") }
+    private val openMiuiAutostartPref by lazy { findPreference<Preference>("openMiuiAutostart") }
     private val imageRotation by lazy { findPreference<ListPreference>("imageRotation") }
     private val manualAF by lazy { findPreference<SwitchPreferenceCompat>("manualAF") }
     private val useIpCameraPref by lazy { findPreference<SwitchPreferenceCompat>("useIpCamera") }
@@ -112,6 +114,17 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
         installPluginExtras?.setOnPreferenceClickListener {
             octoprintHandler.installExtras()
+            true
+        }
+
+        openMiuiAutostartPref?.setOnPreferenceClickListener {
+            if (!openMiuiAutostartSettings(requireContext())) {
+                Toast.makeText(
+                    requireContext(),
+                    "Not available on this device -- look for \"Autostart\" under this app's permissions manually",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
             true
         }
 

@@ -2,7 +2,9 @@ package com.octo4a.utils
 
 import android.app.Activity
 import android.app.ActivityManager
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.graphics.ImageFormat
 import android.graphics.Rect
 import android.graphics.YuvImage
@@ -137,6 +139,25 @@ fun applyAppTheme(theme: String?) {
         else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
     }
     AppCompatDelegate.setDefaultNightMode(mode)
+}
+
+// MIUI/Xiaomi devices have their own "Autostart" permission, entirely separate from
+// standard Android battery-optimization exemption, that can still freeze a foreground
+// service's network access on screen lock -- there's no public API to even check its
+// state, only this (unofficial, MIUI-version-dependent) deep link to the toggle itself.
+fun openMiuiAutostartSettings(context: Context): Boolean {
+    val intent = Intent().apply {
+        component = ComponentName(
+            "com.miui.securitycenter",
+            "com.miui.permcenter.autostart.AutoStartManagementActivity"
+        )
+    }
+    return try {
+        context.startActivity(intent.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
+        true
+    } catch (e: Exception) {
+        false
+    }
 }
 
 val Context.ipAddress: String

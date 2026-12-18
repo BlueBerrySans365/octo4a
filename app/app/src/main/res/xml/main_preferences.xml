@@ -47,6 +47,11 @@
                 app:title="Start on boot"
                 app:defaultValue="false"
                 app:summary="Automatically starts octo4a on boot"/>
+        <Preference
+                app:iconSpaceReserved="false"
+                app:key="openMiuiAutostart"
+                app:title="Open Autostart settings (Xiaomi/MIUI)"
+                app:summary="Required on most Xiaomi/Redmi phones or the OS will cut network access to octo4a when the screen locks, separately from battery optimization"/>
     </PreferenceCategory>
     <PreferenceCategory
             app:title="Camera settings"
