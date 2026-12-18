@@ -4,6 +4,9 @@ import android.content.Context
 
 class MainPreferences(context: Context) : Preferences(context, true) {
     var enableCameraServer by booleanPref()
+    var useIpCamera by booleanPref(defaultValue = false)
+    var ipCameraStreamUrl by stringPref(defaultValue = "")
+    var ipCameraSnapshotUrl by stringPref(defaultValue = "")
     var selectedCamera by stringPref(defaultValue = null)
     var selectedResolution by stringPref()
     var selectedVideoResolution by stringPref()
@@ -24,4 +27,5 @@ class MainPreferences(context: Context) : Preferences(context, true) {
     var updateDismissed by stringPref()
     var startOnBoot by booleanPref(defaultValue = false)
     var warnDisableBatteryOptimization by booleanPref(defaultValue = true)
+    var appTheme by stringPref(defaultValue = "system")
 }

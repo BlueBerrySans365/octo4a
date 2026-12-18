@@ -68,7 +68,7 @@ interface OctoPrintHandlerRepository {
     fun usbDetached()
     fun resetSSHPassword(password: String)
     fun getConfigValue(value: String): String
-    fun updateWebcamConfig(enabled: Boolean)
+    fun updateWebcamConfig()
     var isCameraServerRunning: Boolean
     val isSSHConfigured: Boolean
 }
@@ -311,32 +311,47 @@ class OctoPrintHandlerRepositoryImpl(
         map["plugins"] = pluginsMap
     }
 
-    private fun applyWebcamConfig(map: MutableMap<String, Any>, enabled: Boolean) {
-        val streamUrl = if (enabled) "http://${context.ipAddress}:5001/mjpeg" else ""
-        val snapshotUrl = if (enabled) "http://localhost:5001/snapshot" else ""
+    data class WebcamSource(val enabled: Boolean, val stream: String, val snapshot: String)
+
+    // Phone camera and external IP camera are mutually exclusive -- OctoPrint's classicwebcam
+    // plugin only configures a single stream, so there's always exactly one active source.
+    // IP camera takes priority if somehow both ended up set (shouldn't happen; the UI
+    // enforces exclusivity when either is toggled on).
+    private fun resolveWebcamSource(): WebcamSource {
+        return when {
+            preferences.useIpCamera && preferences.ipCameraStreamUrl.isNotBlank() ->
+                WebcamSource(true, preferences.ipCameraStreamUrl, preferences.ipCameraSnapshotUrl)
+            preferences.enableCameraServer ->
+                WebcamSource(true, "http://${context.ipAddress}:5001/mjpeg", "http://localhost:5001/snapshot")
+            else -> WebcamSource(false, "", "")
+        }
+    }
+
+    private fun applyWebcamConfig(map: MutableMap<String, Any>) {
+        val source = resolveWebcamSource()
 
         // webcam.stream/snapshot (OctoPrint <2.0) moved to plugins.classicwebcam.* in 2.0+;
         // write both so this works regardless of which OctoPrint version is bundled.
         map["webcam"] = mapOf(
-            "webcamEnabled" to enabled,
-            "timelapseEnabled" to enabled,
+            "webcamEnabled" to source.enabled,
+            "timelapseEnabled" to source.enabled,
             "ffmpeg" to "/usr/bin/ffmpeg",
-            "stream" to streamUrl,
-            "snapshot" to snapshotUrl
+            "stream" to source.stream,
+            "snapshot" to source.snapshot
         )
-        mergePluginConfig(map, "classicwebcam", mapOf("stream" to streamUrl, "snapshot" to snapshotUrl))
+        mergePluginConfig(map, "classicwebcam", mapOf("stream" to source.stream, "snapshot" to source.snapshot))
     }
 
-    override fun updateWebcamConfig(enabled: Boolean) {
+    override fun updateWebcamConfig() {
         val map = getConfig()
-        applyWebcamConfig(map, enabled)
+        applyWebcamConfig(map)
         saveConfig(map)
     }
 
     private fun insertInitialConfig() {
         bootstrapRepository.ensureHomeDirectory()
         val map = getConfig()
-        applyWebcamConfig(map, preferences.enableCameraServer)
+        applyWebcamConfig(map)
         // serial.autorefresh/exclusive (OctoPrint <2.0) moved to printerConnection.autorefresh
         // and plugins.serial_connector.exclusive respectively in 2.0+; write both locations.
         map["serial"] = mapOf(

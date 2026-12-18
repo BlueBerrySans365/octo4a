@@ -7,6 +7,18 @@
             app:iconSpaceReserved="false"
             app:summary="Installs extra dependencies for plugins" />
     <PreferenceCategory
+            app:title="Appearance"
+            app:iconSpaceReserved="false">
+        <ListPreference
+                app:iconSpaceReserved="false"
+                app:key="appTheme"
+                app:entries="@array/app_theme_options"
+                app:entryValues="@array/app_theme_values"
+                app:defaultValue="system"
+                app:title="App theme"
+                app:summary="%s"/>
+    </PreferenceCategory>
+    <PreferenceCategory
             app:title="Server settings"
             app:iconSpaceReserved="false">
         <SwitchPreferenceCompat
@@ -98,6 +110,29 @@
                 app:defaultValue="false"
                 app:title="Manual camera focus"
                 app:summary="Adjust in the camera preview dialog."/>
+    </PreferenceCategory>
+    <PreferenceCategory
+            app:title="External IP camera"
+            app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+                app:iconSpaceReserved="false"
+                app:singleLineTitle="false"
+                app:key="useIpCamera"
+                app:defaultValue="false"
+                app:title="Use external IP camera"
+                app:summary="Points OctoPrint's webcam at a separate network camera instead of this phone's own camera"/>
+        <EditTextPreference
+                app:iconSpaceReserved="false"
+                app:dependency="useIpCamera"
+                app:key="ipCameraStreamUrl"
+                app:singleLineTitle="false"
+                app:title="Stream URL"/>
+        <EditTextPreference
+                app:iconSpaceReserved="false"
+                app:dependency="useIpCamera"
+                app:key="ipCameraSnapshotUrl"
+                app:singleLineTitle="false"
+                app:title="Snapshot URL (optional)"/>
     </PreferenceCategory>
 
 

@@ -18,6 +18,7 @@ import com.octo4a.repository.OctoPrintHandlerRepository
 import com.octo4a.camera.CameraService
 import com.octo4a.repository.ExtrasStatus
 import com.octo4a.repository.LoggerRepository
+import com.octo4a.utils.applyAppTheme
 import com.octo4a.utils.isServiceRunning
 import com.octo4a.utils.preferences.MainPreferences
 import kotlinx.coroutines.flow.observeOn
@@ -49,6 +50,10 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private val installPluginExtras by lazy { findPreference<Preference>("installPluginExtras") }
     private val imageRotation by lazy { findPreference<ListPreference>("imageRotation") }
     private val manualAF by lazy { findPreference<SwitchPreferenceCompat>("manualAF") }
+    private val useIpCameraPref by lazy { findPreference<SwitchPreferenceCompat>("useIpCamera") }
+    private val ipCameraStreamUrlPref by lazy { findPreference<EditTextPreference>("ipCameraStreamUrl") }
+    private val ipCameraSnapshotUrlPref by lazy { findPreference<EditTextPreference>("ipCameraSnapshotUrl") }
+    private val appThemePref by lazy { findPreference<ListPreference>("appTheme") }
 
     private val requestCameraPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
@@ -57,22 +62,33 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 cameraEnumerationRepository.enumerateCameras()
                 octoprintHandler.isCameraServerRunning = true
             }
-            octoprintHandler.updateWebcamConfig(isGranted)
+            octoprintHandler.updateWebcamConfig()
         }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.main_preferences, rootKey)
 
         setupSSHSettings()
+        setupIpCameraSettings()
+        setupThemeSettings()
+    }
+
+    private fun setupThemeSettings() {
+        appThemePref?.setOnPreferenceChangeListener { _, newValue ->
+            val theme = newValue as String
+            prefs.appTheme = theme
+            applyAppTheme(theme)
+            requireActivity().recreate()
+            true
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (!hasCameraPermission) {
-            enableCameraPref?.isChecked = false
-            requestCameraPermission.launch(Manifest.permission.CAMERA)
-        }
+        // Camera permission is only requested when the user actually tries to enable the
+        // phone camera server (see enableCameraPref's listener below) -- not just for
+        // opening this screen.
 
         cameraEnumerationRepository.enumeratedCameras.observe(viewLifecycleOwner) {
             setupCameraSettings(it)
@@ -164,7 +180,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         if (!hasCameraPermission) {
             prefs.enableCameraServer = false
             enableCameraPref?.isChecked = false
-            octoprintHandler.updateWebcamConfig(false)
+            octoprintHandler.updateWebcamConfig()
         } else {
             initCameraConfig(cameras)
         }
@@ -201,13 +217,45 @@ class SettingsFragment : PreferenceFragmentCompat() {
                     initCameraConfig(cameras)
                     val enabled = newValue as Boolean
                     if (enabled) {
+                        // Mutually exclusive with the external IP camera.
+                        useIpCameraPref?.isChecked = false
+                        prefs.useIpCamera = false
                         startCameraServer()
                     } else {
                         stopCameraServer()
                     }
-                    octoprintHandler.updateWebcamConfig(enabled)
+                    octoprintHandler.updateWebcamConfig()
                 }
             }
+            true
+        }
+    }
+
+    private fun setupIpCameraSettings() {
+        ipCameraStreamUrlPref?.summaryProvider = EditTextPreference.SimpleSummaryProvider.getInstance()
+        ipCameraSnapshotUrlPref?.summaryProvider = EditTextPreference.SimpleSummaryProvider.getInstance()
+
+        useIpCameraPref?.setOnPreferenceChangeListener { _, newValue ->
+            val enabled = newValue as Boolean
+            if (enabled) {
+                // Mutually exclusive with the phone's own camera server.
+                enableCameraPref?.isChecked = false
+                prefs.enableCameraServer = false
+                stopCameraServer()
+            }
+            octoprintHandler.updateWebcamConfig()
+            true
+        }
+
+        ipCameraStreamUrlPref?.setOnPreferenceChangeListener { _, newValue ->
+            prefs.ipCameraStreamUrl = newValue as String
+            if (prefs.useIpCamera) octoprintHandler.updateWebcamConfig()
+            true
+        }
+
+        ipCameraSnapshotUrlPref?.setOnPreferenceChangeListener { _, newValue ->
+            prefs.ipCameraSnapshotUrl = newValue as String
+            if (prefs.useIpCamera) octoprintHandler.updateWebcamConfig()
             true
         }
     }
