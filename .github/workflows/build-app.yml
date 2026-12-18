@@ -19,6 +19,15 @@ jobs:
         run: |
           ./gradlew assembleRelease
         working-directory: ./app
+      - name: Build debug APK
+        run: |
+          ./gradlew assembleDebug
+        working-directory: ./app
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-apk
+          path: app/app/build/outputs/apk/debug/*.apk
       - name: Setup build tool version variable
         shell: bash
         run: |
