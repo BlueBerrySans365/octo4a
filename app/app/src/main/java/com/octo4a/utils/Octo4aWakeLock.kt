@@ -26,7 +26,10 @@ class Octo4aWakeLock(val context: Context, val logger: LoggerRepository) {
         val pm = context.getSystemService(LifecycleService.POWER_SERVICE) as PowerManager
         wakeLock =
             pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "octo4a:service-wakelock")
-        wakeLock?.acquire(10*60*1000L /*10 minutes*/)
+        // Held indefinitely for the life of the server -- released explicitly in remove().
+        // A timed acquire() here previously expired 10 minutes into any print and let the
+        // CPU suspend mid-job.
+        wakeLock?.acquire()
 
 
         // http://tools.android.com/tech-docs/lint-in-studio-2-3#TOC-WifiManager-Leak

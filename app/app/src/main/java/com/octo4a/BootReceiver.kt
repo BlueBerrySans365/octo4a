@@ -38,6 +38,7 @@ class BootReceiver: BroadcastReceiver() {
                 mgr.setExact(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + restartTime, restartIntent)
             }
         } catch (e: Exception) {
+            Log.e("Octo4aBootReceiver", "Failed to schedule restart-on-boot alarm", e)
         }
     }
 }

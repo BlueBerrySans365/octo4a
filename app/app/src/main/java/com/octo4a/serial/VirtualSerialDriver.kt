@@ -207,5 +207,17 @@ class VirtualSerialDriver(val context: Context, private val prefs: MainPreferenc
     }
 
     override fun onRunError(e: Exception?) {
+        // Fires when the USB I/O thread dies (cable wiggle, power blip, device
+        // re-enumeration). Clear the stale port/connection so onDataReceived's
+        // `port?.isOpen != true` check reliably reopens against selectedDevice on the
+        // next write, instead of silently staying broken until the app is restarted.
+        logger.log(this) { "Serial I/O error, will reconnect on next data: ${e?.message}" }
+        try {
+            port?.close()
+        } catch (closeError: Exception) {
+            logger.log(this) { "Error closing serial port after I/O failure: ${closeError.message}" }
+        }
+        port = null
+        connection = null
     }
 }

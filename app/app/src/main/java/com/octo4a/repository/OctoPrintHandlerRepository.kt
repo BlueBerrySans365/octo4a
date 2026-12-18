@@ -175,7 +175,7 @@ class OctoPrintHandlerRepositoryImpl(
                 _extrasStatus.value = ExtrasStatus.Installing
                 try {
                     retryOperation(logger, maxRetries = 2) {
-                        bootstrapRepository.runCommand("curl -s https://raw.githubusercontent.com/feelfreelinux/octo4a/master/scripts/setup-plugin-extras.sh | bash -s")
+                        bootstrapRepository.runCommand("curl -s https://raw.githubusercontent.com/BlueBerrySans365/octo4a/master/scripts/setup-plugin-extras.sh | bash -s")
                             .waitAndPrintOutput(
                                 logger
                             )
@@ -217,6 +217,7 @@ class OctoPrintHandlerRepositoryImpl(
 
         if (octoPrintProcess != null && octoPrintProcess!!.isRunning()) {
             logger.log { "Failed to start. OctoPrint already running." }
+            return
         }
         bootstrapRepository.run {
             vspPty.createEventPipe()
@@ -235,7 +236,10 @@ class OctoPrintHandlerRepositoryImpl(
                     }
                 }
             } catch (e: Throwable) {
-                stopOctoPrint()
+                // A transient I/O error on this stream (plausible under proot/ptrace
+                // emulation) doesn't mean the OctoPrint process itself died -- just stop
+                // reading its output instead of force-killing a possibly-healthy print.
+                logger.log(this) { "Error reading OctoPrint output, leaving the server process running: ${e.message}" }
             }
         }.start()
         if (fifoThread?.isAlive != true) {
