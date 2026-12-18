@@ -68,6 +68,7 @@ interface OctoPrintHandlerRepository {
     fun usbDetached()
     fun resetSSHPassword(password: String)
     fun getConfigValue(value: String): String
+    fun updateWebcamConfig(enabled: Boolean)
     var isCameraServerRunning: Boolean
     val isSSHConfigured: Boolean
 }
@@ -297,19 +298,51 @@ class OctoPrintHandlerRepositoryImpl(
         _usbDeviceStatus.value = UsbDeviceStatus(false)
     }
 
+    // Merges a plugin's settings into "plugins" rather than replacing it outright --
+    // "plugins" is a shared key holding every installed plugin's settings.
+    private fun mergePluginConfig(map: MutableMap<String, Any>, pluginId: String, config: Map<String, Any>) {
+        @Suppress("UNCHECKED_CAST")
+        val pluginsMap = (map["plugins"] as? Map<String, Any>)?.toMutableMap() ?: mutableMapOf()
+        pluginsMap[pluginId] = config
+        map["plugins"] = pluginsMap
+    }
+
+    private fun applyWebcamConfig(map: MutableMap<String, Any>, enabled: Boolean) {
+        val streamUrl = if (enabled) "http://${context.ipAddress}:5001/mjpeg" else ""
+        val snapshotUrl = if (enabled) "http://localhost:5001/snapshot" else ""
+
+        // webcam.stream/snapshot (OctoPrint <2.0) moved to plugins.classicwebcam.* in 2.0+;
+        // write both so this works regardless of which OctoPrint version is bundled.
+        map["webcam"] = mapOf(
+            "webcamEnabled" to enabled,
+            "timelapseEnabled" to enabled,
+            "ffmpeg" to "/usr/bin/ffmpeg",
+            "stream" to streamUrl,
+            "snapshot" to snapshotUrl
+        )
+        mergePluginConfig(map, "classicwebcam", mapOf("stream" to streamUrl, "snapshot" to snapshotUrl))
+    }
+
+    override fun updateWebcamConfig(enabled: Boolean) {
+        val map = getConfig()
+        applyWebcamConfig(map, enabled)
+        saveConfig(map)
+    }
+
     private fun insertInitialConfig() {
         bootstrapRepository.ensureHomeDirectory()
         val map = getConfig()
-        map["webcam"] = mapOf(
-            "stream" to "http://${context.ipAddress}:5001/mjpeg",
-            "ffmpeg" to "/usr/bin/ffmpeg",
-            "snapshot" to "http://localhost:5001/snapshot"
-        )
+        applyWebcamConfig(map, preferences.enableCameraServer)
+        // serial.autorefresh/exclusive (OctoPrint <2.0) moved to printerConnection.autorefresh
+        // and plugins.serial_connector.exclusive respectively in 2.0+; write both locations.
         map["serial"] = mapOf(
             "autorefresh" to false,
-            "exclusive" to false,
-            "additionalPorts" to listOf("/dev/ttyOcto4a")
+            "exclusive" to false
         )
+        map["printerConnection"] = mapOf(
+            "autorefresh" to false
+        )
+        mergePluginConfig(map, "serial_connector", mapOf("exclusive" to false))
         map["server"] = mapOf(
             "commands" to mapOf(
                 "serverRestartCommand" to "echo \"{\\\"eventType\\\": \\\"restartServer\\\"}\" > /eventPipe",

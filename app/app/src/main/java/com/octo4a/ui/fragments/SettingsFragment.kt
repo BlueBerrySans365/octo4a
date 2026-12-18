@@ -59,6 +59,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 cameraEnumerationRepository.enumerateCameras()
                 octoprintHandler.isCameraServerRunning = true
             }
+            octoprintHandler.updateWebcamConfig(isGranted)
         }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -172,6 +173,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         if (!hasCameraPermission) {
             prefs.enableCameraServer = false
             enableCameraPref?.isChecked = false
+            octoprintHandler.updateWebcamConfig(false)
         } else {
             initCameraConfig(cameras)
         }
@@ -206,11 +208,13 @@ class SettingsFragment : PreferenceFragmentCompat() {
                     requestCameraPermission.launch(Manifest.permission.CAMERA)
                 } else {
                     initCameraConfig(cameras)
-                    if (newValue as Boolean) {
+                    val enabled = newValue as Boolean
+                    if (enabled) {
                         startCameraServer()
                     } else {
                         stopCameraServer()
                     }
+                    octoprintHandler.updateWebcamConfig(enabled)
                 }
             }
             true
