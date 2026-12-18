@@ -14,7 +14,7 @@
                   android:layout_marginTop="22dp"
                   android:layout_marginBottom="16dp"
                   android:layout_height="wrap_content"
-                  android:textColor="@android:color/black"
+                  android:textColor="@color/primaryTextColor"
                   android:textStyle="normal"
                   android:fontFamily="sans-serif"
                   android:textSize="16sp"
@@ -25,30 +25,19 @@
                 android:id="@+id/appProjectButton"
                 app:icon="@drawable/ic_code_24px"
                 app:iconColor="@color/iconGreen"
-                app:title="Visit project's website"
-                app:subtitle="octo4a is completely open-source"
+                app:title="App repository"
+                app:subtitle="github.com/BlueBerrySans365/octo4a"
                 android:layout_height="wrap_content"/>
         <View style="@style/Divider"
               android:id="@id/dividerView"/>
         <com.octo4a.ui.views.StatusView
                 android:layout_width="match_parent"
                 android:layout_margin="8dp"
-                android:id="@+id/joinTelegramButton"
-                app:icon="@drawable/ic_chat_24px"
-                app:iconColor="@android:color/holo_blue_dark"
-                app:title="Join our telegram chat"
-                app:subtitle="Feel free to post your feedback"
-                android:layout_height="wrap_content"/>
-        <View style="@style/Divider"
-              android:id="@id/dividerView"/>
-        <com.octo4a.ui.views.StatusView
-                android:layout_width="match_parent"
-                android:layout_margin="8dp"
-                android:id="@+id/donateButton"
-                app:icon="@drawable/ic_favorite_24px"
-                app:iconColor="@android:color/holo_red_light"
-                app:title="Donate to the project"
-                app:subtitle="Thank you for your support"
+                android:id="@+id/bootstrapProjectButton"
+                app:icon="@drawable/ic_code_24px"
+                app:iconColor="@color/iconGreen"
+                app:title="Bootstrap repository"
+                app:subtitle="github.com/BlueBerrySans365/octo4a-bootstrap-builder"
                 android:layout_height="wrap_content"/>
     </LinearLayout>
 </ScrollView>

@@ -30,16 +30,12 @@ class AboutFragment : Fragment() {
 
         appVersionText.text = "octo4a build $version • $bootstrapVersion"
 
-        joinTelegramButton.setOnClickListener {
-            openWebsite("https://t.me/octo4achat")
-        }
-
-        donateButton.setOnClickListener {
-            openWebsite("https://paypal.me/feelfreelinux")
-        }
-
         appProjectButton.setOnClickListener {
-            openWebsite("https://github.com/feelfreelinux/octo4a")
+            openWebsite("https://github.com/BlueBerrySans365/octo4a")
+        }
+
+        bootstrapProjectButton.setOnClickListener {
+            openWebsite("https://github.com/BlueBerrySans365/octo4a-bootstrap-builder")
         }
     }
 
