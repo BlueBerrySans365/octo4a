@@ -110,6 +110,7 @@ class OctoPrintService : LifecycleService() {
         scope.launch {
             virtualSerialDriver.initializeVSP()
             virtualSerialDriver.handlePtyThread()
+            waitForSerialPipe()
             handlerRepository.beginInstallation()
         }
 
@@ -142,6 +143,28 @@ class OctoPrintService : LifecycleService() {
         if (!ptyFile.exists()) {
             virtualSerialDriver.initializeVSP()
             virtualSerialDriver.handlePtyThread()
+        }
+    }
+
+    // handlePtyThread() just starts the native pthread that eventually creates this
+    // symlink (openpty() + symlink(), in vsp-pty.cpp's ptyThread()) and returns
+    // immediately -- it does not wait for that thread to actually get there. OctoPrint
+    // is started with "-b .../serialpipe:/dev/ttyOcto4a" as a proot bind-mount option,
+    // which proot resolves once at process exec time and never re-evaluates, so
+    // starting OctoPrint before this file exists means it never sees the virtual
+    // serial port for its entire lifetime, even after the symlink shows up moments
+    // later. Poll briefly for it before launching OctoPrint.
+    private suspend fun waitForSerialPipe() {
+        val ptyFile = File("/data/data/com.octo4a/files/serialpipe")
+        val timeoutMs = 2000L
+        val pollIntervalMs = 20L
+        var waitedMs = 0L
+        while (!ptyFile.exists() && waitedMs < timeoutMs) {
+            delay(pollIntervalMs)
+            waitedMs += pollIntervalMs
+        }
+        if (!ptyFile.exists()) {
+            Log.w(LOG_TAG, "serialpipe wasn't created within ${timeoutMs}ms, starting OctoPrint anyway")
         }
     }
 
